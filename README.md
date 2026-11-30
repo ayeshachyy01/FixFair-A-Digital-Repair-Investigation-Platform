@@ -4,7 +4,7 @@ FixFair is a web app for phone repairs in Bangladesh. You report what's wrong wi
 
 When a phone isn't worth fixing anymore, you can sell it, give it away for parts or donate it on Reboot, the marketplace part of the site.
 
-I made it for the course Project 300 
+I made for Project 300 course
 
 ## What it does
 
@@ -34,10 +34,11 @@ Anyone can browse repairers, look at Reboot listings and read the FAQ without lo
 
 ## Folder layout
 
+```
 FixFair/
 ├── backend/      Flask API, database models, photo uploads
 └── frontend/     React app
-
+```
 
 ## Running it locally
 
@@ -47,31 +48,37 @@ You need Python, Node.js and MySQL installed.
 
 From the `FixFair` folder:
 
+```
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r backend/requirements.txt
-
+```
 
 Make a file called `.env` inside `backend/` and fill in your own MySQL details:
 
+```
 SECRET_KEY=any-long-random-string
 DB_USER=root
 DB_PASSWORD=your-mysql-password
 DB_HOST=localhost
 DB_PORT=3306
 DB_NAME=fixfair
+```
 
 This file isn't in the repo because it has passwords in it.
 
 Set up the database:
 
+```
 cd backend
 python setup_database.py
-
+```
 
 Then start the server:
 
+```
 python app.py
+```
 
 It runs on http://127.0.0.1:5000.
 
@@ -79,9 +86,11 @@ It runs on http://127.0.0.1:5000.
 
 In a second terminal:
 
+```
 cd frontend
 npm install
 npm run dev
+```
 
 Open the link it shows (usually http://localhost:5173).
 
