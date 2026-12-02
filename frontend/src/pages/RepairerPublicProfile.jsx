@@ -383,11 +383,27 @@ function RepairerPublicProfile() {
                                             flexWrap="wrap"
                                             useFlexGap
                                         >
-                                            <Rating value={review.rating} size="small" readOnly />
+                                            <Avatar
+                                                src={review.customer_photo
+                                                    ? `/api/profile-photos/${review.customer_photo}`
+                                                    : undefined}
+                                                sx={{
+                                                    width: 34,
+                                                    height: 34,
+                                                    fontSize: 14,
+                                                    fontWeight: 700,
+                                                    bgcolor: '#E8E1C3',
+                                                    color: '#7B6743'
+                                                }}
+                                            >
+                                                {(review.customer_name || '?').charAt(0).toUpperCase()}
+                                            </Avatar>
 
                                             <Typography fontWeight={600}>
                                                 {review.customer_name}
                                             </Typography>
+
+                                            <Rating value={review.rating} size="small" readOnly />
 
                                             {review.created_at && (
                                                 <Typography variant="body2" color="text.secondary">
