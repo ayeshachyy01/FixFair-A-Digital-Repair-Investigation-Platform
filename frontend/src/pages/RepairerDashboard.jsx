@@ -23,7 +23,9 @@ import {
   TableHead,
   TableBody,
   TableRow,
-  TableCell
+  TableCell,
+  Switch,
+  FormControlLabel
 } from '@mui/material'
 
 
@@ -102,23 +104,40 @@ function RepairerDashboard() {
   // this repairer's own rating from customer reviews
   const [rating, setRating] = useState(null)
 
+  // requests from the repairer's own city are shown first
+  const [repairerCity, setRepairerCity] = useState(null)
+  const [showAllCities, setShowAllCities] = useState(false)
+
+
+  // whether a request is in this repairer's city
+  // (your own jobs and older requests without a city are always shown)
+  const isInMyCity = (request) =>
+    !repairerCity ||
+    !request.city ||
+    Boolean(request.my_proposal) ||
+    request.city.trim().toLowerCase() === repairerCity.trim().toLowerCase()
+
+  const areaRequests = showAllCities
+    ? requests
+    : requests.filter(isInMyCity)
+
 
   // summary numbers for the dashboard
-  const openCount = requests.filter(
+  const openCount = areaRequests.filter(
     (request) => request.status === 'Submitted' && !request.my_proposal
   ).length
 
-  const pendingCount = requests.filter(
+  const pendingCount = areaRequests.filter(
     (request) => request.my_proposal?.status === 'Pending'
   ).length
 
-  const activeCount = requests.filter(
+  const activeCount = areaRequests.filter(
     (request) =>
       request.my_proposal?.status === 'Accepted' &&
       request.status !== 'Device Returned'
   ).length
 
-  const completedCount = requests.filter(
+  const completedCount = areaRequests.filter(
     (request) =>
       request.my_proposal?.status === 'Accepted' &&
       request.status === 'Device Returned'
@@ -146,7 +165,7 @@ function RepairerDashboard() {
 
 
   // requests shown in the selected tab
-  const visibleRequests = requests.filter((request) => {
+  const visibleRequests = areaRequests.filter((request) => {
 
     if (tab === 'open') {
       return request.status === 'Submitted' && !request.my_proposal
@@ -228,6 +247,7 @@ function RepairerDashboard() {
         }
 
         setRequests(data.requests)
+        setRepairerCity(data.repairer_city || null)
 
       } catch (error) {
         setError(error.message)
@@ -704,12 +724,48 @@ function RepairerDashboard() {
               '& .MuiTab-root': { textTransform: 'none', fontWeight: 600, minWidth: 0, px: 0, mr: 3 }
             }}
           >
-            <Tab value="all" label={`All (${requests.length})`} />
+            <Tab value="all" label={`All (${areaRequests.length})`} />
             <Tab value="open" label={`Open (${openCount})`} />
             <Tab value="mine" label={`My proposals (${pendingCount})`} />
             <Tab value="repair" label={`In repair (${activeCount})`} />
             <Tab value="done" label={`Done (${completedCount})`} />
           </Tabs>
+
+
+          {/* city filter */}
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: 1,
+              py: 1.5,
+              borderBottom: '1px solid #EFE9D6'
+            }}
+          >
+            <Typography variant="body2" color="text.secondary">
+              {!repairerCity
+                ? 'Add your city in your business profile to see requests from your area first.'
+                : showAllCities
+                  ? 'Showing requests from all cities.'
+                  : `Showing requests in ${repairerCity}.`}
+            </Typography>
+
+            {repairerCity && (
+              <FormControlLabel
+                control={
+                  <Switch
+                    size="small"
+                    checked={showAllCities}
+                    onChange={(event) => setShowAllCities(event.target.checked)}
+                  />
+                }
+                label={<Typography variant="body2">Show all cities</Typography>}
+                sx={{ mr: 0 }}
+              />
+            )}
+          </Box>
 
 
           {visibleRequests.length === 0 && (
@@ -722,13 +778,14 @@ function RepairerDashboard() {
           {visibleRequests.length > 0 && (
             <Box sx={{ overflowX: 'auto' }}>
 
-              <Table sx={{ minWidth: 860, '& td, & th': { borderColor: '#EFE9D6' } }}>
+              <Table sx={{ minWidth: 940, '& td, & th': { borderColor: '#EFE9D6' } }}>
 
                 <TableHead>
                   <TableRow>
                     <TableCell sx={{ color: 'text.secondary', pl: 0 }}>Phone</TableCell>
                     <TableCell sx={{ color: 'text.secondary' }}>Problem</TableCell>
                     <TableCell sx={{ color: 'text.secondary' }}>Customer</TableCell>
+                    <TableCell sx={{ color: 'text.secondary' }}>City</TableCell>
                     <TableCell sx={{ color: 'text.secondary' }}>Status</TableCell>
                     <TableCell sx={{ color: 'text.secondary' }}>Submitted</TableCell>
                     <TableCell sx={{ pr: 0 }} />
@@ -769,6 +826,10 @@ function RepairerDashboard() {
 
                           <TableCell sx={{ color: 'text.secondary' }}>
                             {request.customer_name}
+                          </TableCell>
+
+                          <TableCell sx={{ color: 'text.secondary' }}>
+                            {request.city || '—'}
                           </TableCell>
 
                           <TableCell>
@@ -825,7 +886,7 @@ function RepairerDashboard() {
                         {isOpen && (
                           <TableRow>
 
-                            <TableCell colSpan={6} sx={{ px: 0, pt: 0 }}>
+                            <TableCell colSpan={7} sx={{ px: 0, pt: 0 }}>
 
                               <Box
                                 sx={{
@@ -841,6 +902,10 @@ function RepairerDashboard() {
 
                                 <Typography mt={1} fontWeight={600}>
                                   Problem category: {request.category}
+                                </Typography>
+
+                                <Typography mt={1} fontWeight={600}>
+                                  City: {request.city || 'Not given'}
                                 </Typography>
 
                                 <Typography mt={1} fontWeight={600}>
