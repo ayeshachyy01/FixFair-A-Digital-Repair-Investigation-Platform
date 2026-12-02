@@ -137,6 +137,19 @@ def get_problems():
 
 
 # submit a new repair request
+# cities customers and repairers can choose (the 8 divisions)
+BD_CITIES = [
+    "Dhaka",
+    "Chattogram",
+    "Sylhet",
+    "Rajshahi",
+    "Khulna",
+    "Barishal",
+    "Rangpur",
+    "Mymensingh"
+]
+
+
 @app.route("/api/repair-requests", methods=["POST"])
 @role_required("user")
 def create_repair_request():
@@ -146,6 +159,7 @@ def create_repair_request():
 
     device_id = data.get("device_id")
     category = data.get("category")
+    city = data.get("city", "").strip()
     description = data.get("description", "").strip()
 
     # get selected problems
@@ -209,6 +223,12 @@ def create_repair_request():
     if category not in ["Hardware", "Software", "Both"]:
         return jsonify({
             "message": "Invalid problem category."
+        }), 400
+
+    # check the city
+    if city not in BD_CITIES:
+        return jsonify({
+            "message": "Please choose the city where your phone is."
         }), 400
 
     # check selected problems
@@ -329,6 +349,7 @@ def create_repair_request():
             brand_id=brand.id,
             model_id=phone_model.id,
             category=category,
+            city=city,
             description=description,
             status="Submitted"
         )
@@ -394,6 +415,7 @@ def create_repair_request():
             "brand": brand.name,
             "model": phone_model.model_name,
             "category": new_request.category,
+            "city": new_request.city,
             "problems": [
                 problem.problem_name
                 for problem in valid_problems
@@ -453,6 +475,7 @@ def get_my_reports():
             "brand": brand.name,
             "model": phone_model.model_name,
             "category": report.category,
+            "city": report.city,
             "problems": selected_problems,
             "description": report.description,
             "photos": photo_list,
@@ -601,6 +624,7 @@ def get_repairer_requests():
             "brand": brand.name,
             "model": phone_model.model_name,
             "category": report.category,
+            "city": report.city,
             "problems": selected_problems,
             "description": report.description,
             "photos": photo_list,
@@ -616,8 +640,12 @@ def get_repairer_requests():
             "created_at": report.created_at.isoformat()
         })
 
+    # the repairer's own city, used to show their area first
+    profile = g.current_user.repairer_profile
+
     return jsonify({
-        "requests": request_list
+        "requests": request_list,
+        "repairer_city": profile.city if profile else None
     }), 200
 
 
