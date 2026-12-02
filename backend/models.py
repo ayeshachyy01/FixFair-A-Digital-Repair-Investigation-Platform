@@ -209,6 +209,9 @@ class RepairRequest(db.Model):
 
     category = db.Column(db.String(20), nullable=False)
 
+    # city where the phone is (one of the 8 divisions)
+    city = db.Column(db.String(100))
+
     description = db.Column(db.Text)
 
     status = db.Column(
