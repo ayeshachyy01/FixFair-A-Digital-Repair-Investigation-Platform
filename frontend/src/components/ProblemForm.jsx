@@ -26,6 +26,19 @@ import AddPhotoAlternateIcon from '@mui/icons-material/AddPhotoAlternate'
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline'
 
 
+// cities a report can be sent to (the 8 divisions)
+const CITIES = [
+  'Dhaka',
+  'Chattogram',
+  'Sylhet',
+  'Rajshahi',
+  'Khulna',
+  'Barishal',
+  'Rangpur',
+  'Mymensingh'
+]
+
+
 function ProblemForm({ onReportSubmit }) {
 
   const location = useLocation()
@@ -36,6 +49,7 @@ function ProblemForm({ onReportSubmit }) {
   const [problems, setProblems] = useState([])
 
   const [category, setCategory] = useState('Both')
+  const [city, setCity] = useState('')
   const [selectedProblems, setSelectedProblems] = useState([])
   const [description, setDescription] = useState('')
 
@@ -159,6 +173,39 @@ function ProblemForm({ onReportSubmit }) {
   }, [])
 
 
+  // start with the city from the customer's profile
+  useEffect(() => {
+
+    async function loadCity() {
+
+      try {
+
+        const response = await fetch('/api/profile', {
+          credentials: 'include'
+        })
+
+        if (!response.ok) return
+
+        const data = await response.json()
+
+        const profileCity = CITIES.find(
+          (item) => item.toLowerCase() === (data.city || '').trim().toLowerCase()
+        )
+
+        if (profileCity) {
+          setCity((previous) => previous || profileCity)
+        }
+
+      } catch (error) {
+        // the customer can still choose a city by hand
+      }
+    }
+
+    loadCity()
+
+  }, [])
+
+
   // load problems when the category changes
   useEffect(() => {
 
@@ -250,6 +297,14 @@ function ProblemForm({ onReportSubmit }) {
 
     }
 
+    if (!city) {
+
+      setMessage('Please choose the city where your phone is.')
+      setMessageType('error')
+      return
+
+    }
+
     if (selectedProblems.length === 0 && description.trim() === '') {
 
       setMessage('Please select a problem or describe your symptoms.')
@@ -267,6 +322,7 @@ function ProblemForm({ onReportSubmit }) {
 
       formData.append('device_id', Number(deviceId))
       formData.append('category', category)
+      formData.append('city', city)
       formData.append('problems', JSON.stringify(selectedProblems))
       formData.append('description', description.trim())
 
@@ -439,6 +495,26 @@ function ProblemForm({ onReportSubmit }) {
               </Alert>
 
             )}
+
+
+            {/* City */}
+            <TextField
+              select
+              fullWidth
+              label="City where your phone is"
+              value={city}
+              disabled={submitting}
+              onChange={(event) => setCity(event.target.value)}
+              helperText="Repairers in this city see your report first."
+            >
+
+              {CITIES.map((item) => (
+                <MenuItem key={item} value={item}>
+                  {item}
+                </MenuItem>
+              ))}
+
+            </TextField>
 
 
             {/* Problem category */}
