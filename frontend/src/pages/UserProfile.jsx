@@ -10,6 +10,7 @@ import {
   CircularProgress,
   Container,
   TextField,
+  MenuItem,
   Typography
 } from '@mui/material'
 
@@ -557,6 +558,18 @@ function ChangePasswordForm() {
 
 // ---------- page ----------
 
+// cities to choose from (the 8 divisions)
+const CITIES = [
+  'Dhaka',
+  'Chattogram',
+  'Sylhet',
+  'Rajshahi',
+  'Khulna',
+  'Barishal',
+  'Rangpur',
+  'Mymensingh'
+]
+
 const SECTIONS = [
   { id: 'profile', label: 'Profile' },
   { id: 'account', label: 'Account' },
@@ -745,13 +758,25 @@ function UserProfile() {
             />
 
             <TextField
+              select
               label="City"
               name="city"
               value={profile.city || ''}
               onChange={handleChange}
               fullWidth
-              placeholder="Enter your city"
-            />
+              helperText="Used to fill in your repair reports."
+            >
+              {/* keep an older typed city visible until it is changed */}
+              {profile.city && !CITIES.includes(profile.city) && (
+                <MenuItem value={profile.city}>{profile.city}</MenuItem>
+              )}
+
+              {CITIES.map((item) => (
+                <MenuItem key={item} value={item}>
+                  {item}
+                </MenuItem>
+              ))}
+            </TextField>
 
           </Box>
 
