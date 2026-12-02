@@ -540,6 +540,13 @@ def get_repairer(repairer_id):
                 else "Customer"
             ),
 
+            # customer's profile photo, if they added one
+            "customer_photo": (
+                review.customer.user_profile.profile_picture
+                if review.customer and review.customer.user_profile
+                else None
+            ),
+
             "created_at": (
                 review.created_at.isoformat()
                 if review.created_at else None
